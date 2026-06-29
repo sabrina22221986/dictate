@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>听写小工具</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="reading-bg" aria-hidden="true">
+    <div class="reading-bg__glow"></div>
+    <div class="reading-bg__shelf">
+      <span class="book book-1"></span>
+      <span class="book book-2"></span>
+      <span class="book book-3"></span>
+      <span class="book book-4"></span>
+      <span class="book book-5"></span>
+      <span class="book book-6"></span>
+      <span class="book book-7"></span>
+      <span class="book book-8"></span>
+      <span class="book book-9"></span>
+      <span class="book book-10"></span>
+    </div>
+    <div class="reading-bg__desk">
+      <span class="open-book"></span>
+      <span class="lamp-glow"></span>
+    </div>
+  </div>
+  <div class="app">
+    <header class="header">
+      <h1>听写小工具</h1>
+      <p class="subtitle">输入单词，听语音，拼写练习</p>
+    </header>
+
+    <!-- 屏 1：输入词表 -->
+    <section id="screen-setup" class="screen active">
+      <div class="card">
+        <label for="word-input" class="label">单词列表</label>
+        <p class="hint">每行一个单词，或用逗号、空格分隔</p>
+        <textarea
+          id="word-input"
+          class="textarea"
+          rows="10"
+          placeholder="apple&#10;beautiful&#10;computer&#10;dictionary"
+        ></textarea>
+        <div class="options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="dedupe" checked>
+            去除重复单词
+          </label>
+          <label class="select-label">
+            语音
+            <select id="voice-lang">
+              <option value="en-US">英语（美式）</option>
+              <option value="en-GB">英语（英式）</option>
+            </select>
+          </label>
+          <label class="select-label">
+            语速
+            <select id="speech-rate">
+              <option value="0.7">慢</option>
+              <option value="0.9" selected>正常</option>
+              <option value="1.1">快</option>
+            </select>
+          </label>
+        </div>
+        <p id="setup-error" class="error" hidden></p>
+        <button id="btn-start" class="btn btn-primary">开始听写</button>
+      </div>
+    </section>
+
+    <!-- 屏 2：听写 -->
+    <section id="screen-dictate" class="screen">
+      <div class="card">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="progress-text" class="progress-text">1 / 10</p>
+
+        <div class="dictate-area">
+          <button id="btn-replay" class="btn btn-secondary" type="button">
+            🔊 播放 / 重播
+          </button>
+          <p class="hint">听完后输入听到的单词，按 Enter 提交</p>
+          <input
+            id="answer-input"
+            class="input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="在此输入单词…"
+          >
+          <p id="dictate-error" class="error" hidden></p>
+          <div class="btn-row">
+            <button id="btn-next" class="btn btn-primary" type="button">下一题</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 屏 3：结果 -->
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div id="score-summary" class="score-summary"></div>
+        <div class="table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>正确答案</th>
+                <th>你的输入</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button id="btn-retry" class="btn btn-primary" type="button">再听写一次</button>
+          <button id="btn-new" class="btn btn-secondary" type="button">换词表</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
