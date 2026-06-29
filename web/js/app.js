@@ -1,7 +1,16 @@
 import { parseWords } from './parser.js';
 import { shuffleIndices } from './shuffler.js';
 import { SpeechPlayer } from './speech.js';
-import { gradeAll, getDiffDisplay } from './grader.js';
+import { gradeAll, getDiffDisplay, normalize } from './grader.js';
+import { validateWords, formatInvalidWordsMessage } from './dictionary.js';
+import { fetchChineseMeaning, fetchMeanings } from './translation.js';
+import {
+  loadStats,
+  recordSession,
+  formatStatsSummary,
+  resetStats,
+  getCumulativePercent,
+} from './stats.js';
 
 const STORAGE_KEY = 'dictate_word_list';
 
@@ -18,10 +27,17 @@ const els = {
   speechRate: document.getElementById('speech-rate'),
   setupError: document.getElementById('setup-error'),
   btnStart: document.getElementById('btn-start'),
+  btnResetStats: document.getElementById('btn-reset-stats'),
+  statsDisplay: document.getElementById('stats-display'),
+  cumulativeStats: document.getElementById('cumulative-stats'),
   progressFill: document.getElementById('progress-fill'),
   progressText: document.getElementById('progress-text'),
   btnReplay: document.getElementById('btn-replay'),
   answerInput: document.getElementById('answer-input'),
+  answerFeedback: document.getElementById('answer-feedback'),
+  feedbackWord: document.getElementById('feedback-word'),
+  feedbackMeaning: document.getElementById('feedback-meaning'),
+  feedbackAnswer: document.getElementById('feedback-answer'),
   dictateError: document.getElementById('dictate-error'),
   btnNext: document.getElementById('btn-next'),
   scoreSummary: document.getElementById('score-summary'),
@@ -36,9 +52,15 @@ const session = {
   words: [],
   order: [],
   answers: [],
+  meaningCache: new Map(),
   currentIndex: 0,
+  answerConfirmed: false,
   phase: 'setup',
 };
+
+function updateStatsDisplay() {
+  els.statsDisplay.textContent = formatStatsSummary();
+}
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, el]) => {
@@ -81,19 +103,43 @@ function getSpeechOptions() {
   };
 }
 
+function hideAnswerFeedback() {
+  els.answerFeedback.hidden = true;
+  session.answerConfirmed = false;
+  els.btnNext.textContent =
+    session.currentIndex >= session.order.length - 1 ? '确认并完成' : '确认';
+}
+
+async function prefetchMeanings(words) {
+  session.meaningCache.clear();
+  try {
+    const results = await fetchMeanings(words, { concurrency: 3 });
+    for (const item of results) {
+      session.meaningCache.set(item.word.toLowerCase(), item);
+    }
+  } catch {
+    /* 预加载失败时，提交后再单独请求 */
+  }
+}
+
 function startSession(words) {
   session.words = words;
   session.order = shuffleIndices(words.length);
   session.answers = new Array(words.length).fill('');
+  session.meaningCache = new Map();
   session.currentIndex = 0;
+  session.answerConfirmed = false;
 
   speech.setOptions(getSpeechOptions());
   showScreen('dictate');
   updateProgress();
   els.answerInput.value = '';
+  els.answerInput.disabled = false;
+  hideAnswerFeedback();
   showError(els.dictateError, null);
   els.answerInput.focus();
 
+  prefetchMeanings(words);
   playCurrentWord();
 }
 
@@ -108,8 +154,14 @@ function updateProgress() {
   const pct = total ? (current / total) * 100 : 0;
   els.progressFill.style.width = `${pct}%`;
   els.progressText.textContent = `${current} / ${total}`;
-  els.btnNext.textContent =
-    session.currentIndex >= total - 1 ? '完成听写' : '下一题';
+
+  if (!session.answerConfirmed) {
+    els.btnNext.textContent =
+      session.currentIndex >= total - 1 ? '确认并完成' : '确认';
+  } else {
+    els.btnNext.textContent =
+      session.currentIndex >= total - 1 ? '完成听写' : '下一题';
+  }
 }
 
 async function playCurrentWord() {
@@ -125,6 +177,36 @@ function saveCurrentAnswer() {
   session.answers[session.currentIndex] = els.answerInput.value;
 }
 
+async function showAnswerFeedback() {
+  const word = currentWord();
+  const userInput = els.answerInput.value.trim();
+  const isCorrect = normalize(userInput) === normalize(word);
+
+  els.answerFeedback.hidden = false;
+  els.feedbackWord.textContent = word;
+  els.feedbackAnswer.innerHTML = isCorrect
+    ? `<span class="feedback-ok">${escapeHtml(userInput || '（空）')} ✓</span>`
+    : `<span class="feedback-wrong">${escapeHtml(userInput || '（空）')} ✗</span>`;
+  els.feedbackMeaning.textContent = '加载中…';
+
+  session.answerConfirmed = true;
+  els.answerInput.disabled = true;
+  updateProgress();
+
+  let meaningData = session.meaningCache.get(word.toLowerCase());
+  if (!meaningData) {
+    try {
+      meaningData = await fetchChineseMeaning(word);
+      session.meaningCache.set(word.toLowerCase(), meaningData);
+    } catch {
+      meaningData = { meaning: '加载失败，请检查网络', source: 'none' };
+    }
+  }
+
+  const note = meaningData.source === 'en' ? '（英文释义）' : '';
+  els.feedbackMeaning.textContent = `${meaningData.meaning}${note}`;
+}
+
 function showResults() {
   const { results, total, correctCount, percent } = gradeAll(
     session.words,
@@ -132,12 +214,19 @@ function showResults() {
     session.answers
   );
 
+  recordSession(correctCount, total);
+  updateStatsDisplay();
+
   let summaryClass = 'pass';
   if (percent < 60) summaryClass = 'fail';
   else if (percent < 100) summaryClass = 'partial';
 
   els.scoreSummary.className = `score-summary ${summaryClass}`;
-  els.scoreSummary.textContent = `${correctCount} / ${total} 正确（${percent}%）`;
+  els.scoreSummary.textContent = `本次：${correctCount} / ${total} 正确（${percent}%）`;
+
+  const stats = loadStats();
+  const cumulativePercent = getCumulativePercent(stats);
+  els.cumulativeStats.textContent = `累计：${stats.totalCorrect}/${stats.totalAttempted} 正确（${cumulativePercent}%）· 已完成 ${stats.sessions} 次听写`;
 
   els.resultBody.innerHTML = results
     .map((r, i) => {
@@ -170,22 +259,41 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function goNext() {
-  saveCurrentAnswer();
+function goToNextQuestion() {
   if (session.currentIndex >= session.order.length - 1) {
     speech.cancel();
     showResults();
     return;
   }
+
   session.currentIndex += 1;
   els.answerInput.value = session.answers[session.currentIndex] ?? '';
+  els.answerInput.disabled = false;
+  hideAnswerFeedback();
   updateProgress();
   showError(els.dictateError, null);
   els.answerInput.focus();
   playCurrentWord();
 }
 
-function onStart() {
+async function onDictateAction() {
+  if (!session.answerConfirmed) {
+    saveCurrentAnswer();
+    await showAnswerFeedback();
+    return;
+  }
+
+  goToNextQuestion();
+}
+
+function setStartButtonLoading(loading, progressText = '') {
+  els.btnStart.disabled = loading;
+  els.btnStart.textContent = loading
+    ? progressText || '校验单词中…'
+    : '开始听写';
+}
+
+async function onStart() {
   showError(els.setupError, null);
 
   if (!speech.isSupported()) {
@@ -202,8 +310,30 @@ function onStart() {
     return;
   }
 
-  saveWordList(els.wordInput.value);
-  startSession(words);
+  setStartButtonLoading(true, '校验单词中…');
+
+  try {
+    const { valid, invalid } = await validateWords(words, {
+      onProgress(done, total) {
+        setStartButtonLoading(true, `校验单词中… ${done}/${total}`);
+      },
+    });
+
+    if (!valid) {
+      showError(els.setupError, formatInvalidWordsMessage(invalid));
+      return;
+    }
+
+    saveWordList(els.wordInput.value);
+    startSession(words);
+  } catch (err) {
+    showError(
+      els.setupError,
+      `${err.message}。请检查网络连接后重试。`
+    );
+  } finally {
+    setStartButtonLoading(false);
+  }
 }
 
 function onRetry() {
@@ -216,20 +346,31 @@ function onNewList() {
   els.wordInput.focus();
 }
 
+function onResetStats() {
+  if (!confirm('确定要重置累计正确率统计吗？')) return;
+  resetStats();
+  updateStatsDisplay();
+  els.cumulativeStats.textContent = '';
+}
+
 els.btnStart.addEventListener('click', onStart);
-els.btnReplay.addEventListener('click', () => playCurrentWord());
-els.btnNext.addEventListener('click', goNext);
+els.btnResetStats.addEventListener('click', onResetStats);
+els.btnReplay.addEventListener('click', () => {
+  if (!session.answerConfirmed) playCurrentWord();
+});
+els.btnNext.addEventListener('click', onDictateAction);
 els.btnRetry.addEventListener('click', onRetry);
 els.btnNew.addEventListener('click', onNewList);
 
 els.answerInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
-    goNext();
+    onDictateAction();
   }
 });
 
 loadWordList();
+updateStatsDisplay();
 
 if (!speech.isSupported()) {
   showError(els.setupError, '当前浏览器不支持语音合成，请使用 Chrome / Edge / Safari');
