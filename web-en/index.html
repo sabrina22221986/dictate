@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dictation Practice</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="reading-bg" aria-hidden="true">
+    <div class="reading-bg__glow"></div>
+    <div class="reading-bg__shelf">
+      <span class="book book-1"></span>
+      <span class="book book-2"></span>
+      <span class="book book-3"></span>
+      <span class="book book-4"></span>
+      <span class="book book-5"></span>
+      <span class="book book-6"></span>
+      <span class="book book-7"></span>
+      <span class="book book-8"></span>
+      <span class="book book-9"></span>
+      <span class="book book-10"></span>
+    </div>
+    <div class="reading-bg__desk">
+      <span class="open-book"></span>
+      <span class="lamp-glow"></span>
+    </div>
+  </div>
+  <div class="app">
+    <header class="header">
+      <h1>Dictation Practice</h1>
+      <p class="subtitle">Enter words, listen, and practice spelling</p>
+      <p id="stats-display" class="stats-display">Overall accuracy: no data yet</p>
+      <p class="lang-switch"><a href="../">← 中文版</a></p>
+    </header>
+
+    <section id="screen-setup" class="screen active">
+      <div class="card">
+        <label for="word-input" class="label">Word list</label>
+        <p class="hint">One word per line, or separate with commas/spaces. Spelling is checked before you start (requires internet).</p>
+        <textarea
+          id="word-input"
+          class="textarea"
+          rows="10"
+          placeholder="apple&#10;beautiful&#10;computer&#10;dictionary"
+        ></textarea>
+        <div class="options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="skip-validate">
+            Skip spelling check (when dictionary API is down)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="dedupe" checked>
+            Remove duplicates
+          </label>
+          <label class="select-label">
+            Voice
+            <select id="voice-lang">
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+            </select>
+          </label>
+          <label class="select-label">
+            Speed
+            <select id="speech-rate">
+              <option value="0.7">Slow</option>
+              <option value="0.9" selected>Normal</option>
+              <option value="1.1">Fast</option>
+            </select>
+          </label>
+        </div>
+        <p id="setup-error" class="error setup-error" hidden></p>
+        <div class="btn-row">
+          <button id="btn-start" class="btn btn-primary">Start dictation</button>
+          <button id="btn-reset-stats" class="btn btn-secondary btn-small" type="button">Reset stats</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-dictate" class="screen">
+      <div class="card">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="progress-text" class="progress-text">1 / 10</p>
+
+        <div class="dictate-area">
+          <button id="btn-replay" class="btn btn-secondary" type="button">
+            🔊 Play / Replay
+          </button>
+          <p class="hint">Listen, type the word, then press Enter or Confirm to see the definition</p>
+          <input
+            id="answer-input"
+            class="input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Type the word here…"
+          >
+          <div id="answer-feedback" class="answer-feedback" hidden>
+            <p class="feedback-row">
+              <span class="feedback-label">Correct</span>
+              <strong id="feedback-word"></strong>
+            </p>
+            <p class="feedback-row">
+              <span class="feedback-label">Definition</span>
+              <span id="feedback-meaning">Loading…</span>
+            </p>
+            <p class="feedback-row">
+              <span class="feedback-label">Your answer</span>
+              <span id="feedback-answer"></span>
+            </p>
+          </div>
+          <p id="dictate-error" class="error" hidden></p>
+          <div class="btn-row">
+            <button id="btn-next" class="btn btn-primary" type="button">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div id="score-summary" class="score-summary"></div>
+        <p id="cumulative-stats" class="cumulative-stats"></p>
+        <div class="table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Correct answer</th>
+                <th>Your input</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button id="btn-retry" class="btn btn-primary" type="button">Try again</button>
+          <button id="btn-new" class="btn btn-secondary" type="button">New word list</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -208,6 +208,24 @@ body {
   backdrop-filter: blur(4px);
 }
 
+.lang-switch {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.lang-switch a {
+  color: rgba(250, 246, 240, 0.85);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(250, 246, 240, 0.35);
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+
+.lang-switch a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .screen {
   display: none;
 }

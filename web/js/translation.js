@@ -5,6 +5,11 @@
 
 const TRANSLATE_API = 'https://api.mymemory.translated.net/get';
 const DICT_API = 'https://api.dictionaryapi.dev/api/v2/entries/en';
+const FETCH_TIMEOUT_MS = 12000;
+
+async function fetchWithTimeout(url) {
+  return fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+}
 
 export async function fetchChineseMeaning(word) {
   const meaning = await tryMyMemory(word);
@@ -17,13 +22,13 @@ export async function fetchChineseMeaning(word) {
     return { word, meaning: english, source: 'en' };
   }
 
-  return { word, meaning: '暂无释义', source: 'none' };
+  return { word, meaning: '暂无释义（词典服务暂时不可用）', source: 'none' };
 }
 
 async function tryMyMemory(word) {
   try {
     const url = `${TRANSLATE_API}?q=${encodeURIComponent(word)}&langpair=en|zh-CN`;
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (!res.ok) return null;
 
     const data = await res.json();
@@ -44,7 +49,7 @@ async function tryMyMemory(word) {
 
 async function tryEnglishDefinition(word) {
   try {
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       `${DICT_API}/${encodeURIComponent(word.toLowerCase())}`
     );
     if (!res.ok) return null;
@@ -58,7 +63,7 @@ async function tryEnglishDefinition(word) {
   }
 }
 
-export async function fetchMeanings(words, { onProgress, concurrency = 3 } = {}) {
+export async function fetchMeanings(words, { onProgress, concurrency = 2 } = {}) {
   const results = [];
   let done = 0;
 

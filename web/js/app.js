@@ -2,7 +2,7 @@ import { parseWords } from './parser.js';
 import { shuffleIndices } from './shuffler.js';
 import { SpeechPlayer } from './speech.js';
 import { gradeAll, getDiffDisplay, normalize } from './grader.js';
-import { validateWords, formatInvalidWordsMessage } from './dictionary.js';
+import { validateWords, formatInvalidWordsMessage, formatValidationServiceError } from './dictionary.js';
 import { fetchChineseMeaning, fetchMeanings } from './translation.js';
 import {
   loadStats,
@@ -23,6 +23,7 @@ const screens = {
 const els = {
   wordInput: document.getElementById('word-input'),
   dedupe: document.getElementById('dedupe'),
+  skipValidate: document.getElementById('skip-validate'),
   voiceLang: document.getElementById('voice-lang'),
   speechRate: document.getElementById('speech-rate'),
   setupError: document.getElementById('setup-error'),
@@ -312,6 +313,13 @@ async function onStart() {
 
   setStartButtonLoading(true, '校验单词中…');
 
+  if (els.skipValidate.checked) {
+    saveWordList(els.wordInput.value);
+    startSession(words);
+    setStartButtonLoading(false);
+    return;
+  }
+
   try {
     const { valid, invalid } = await validateWords(words, {
       onProgress(done, total) {
@@ -327,10 +335,7 @@ async function onStart() {
     saveWordList(els.wordInput.value);
     startSession(words);
   } catch (err) {
-    showError(
-      els.setupError,
-      `${err.message}。请检查网络连接后重试。`
-    );
+    showError(els.setupError, formatValidationServiceError(err));
   } finally {
     setStartButtonLoading(false);
   }

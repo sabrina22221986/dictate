@@ -31,6 +31,7 @@
       <h1>听写小工具</h1>
       <p class="subtitle">输入单词，听语音，拼写练习</p>
       <p id="stats-display" class="stats-display">累计正确率：暂无记录</p>
+      <p class="lang-switch"><a href="en/">English version →</a></p>
     </header>
 
     <!-- 屏 1：输入词表 -->
@@ -45,6 +46,10 @@
           placeholder="apple&#10;beautiful&#10;computer&#10;dictionary"
         ></textarea>
         <div class="options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="skip-validate">
+            跳过拼写校验（词典服务不可用时）
+          </label>
           <label class="checkbox-label">
             <input type="checkbox" id="dedupe" checked>
             去除重复单词
