@@ -24,9 +24,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build combined site (zh + en)
         run: |
-          mkdir -p _site/en
+          mkdir -p _site/en _site/offline
           cp -r web/* _site/
           cp -r web-en/* _site/en/
+          cp -r web-offline/* _site/offline/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

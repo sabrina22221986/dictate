@@ -11,6 +11,12 @@ import {
   resetStats,
   getCumulativePercent,
 } from './stats.js';
+import {
+  loadWrongWords,
+  addWrongWordsFromResults,
+  clearWrongWords,
+  getWrongWordList,
+} from './wrong-words.js';
 
 const STORAGE_KEY = 'dictate_word_list';
 
@@ -44,7 +50,14 @@ const els = {
   scoreSummary: document.getElementById('score-summary'),
   resultBody: document.getElementById('result-body'),
   btnRetry: document.getElementById('btn-retry'),
+  btnPracticeWrong: document.getElementById('btn-practice-wrong'),
   btnNew: document.getElementById('btn-new'),
+  wrongTitle: document.getElementById('wrong-title'),
+  wrongSummary: document.getElementById('wrong-summary'),
+  wrongBody: document.getElementById('wrong-body'),
+  wrongEmpty: document.getElementById('wrong-empty'),
+  btnPracticeWrongAll: document.getElementById('btn-practice-wrong-all'),
+  btnClearWrong: document.getElementById('btn-clear-wrong'),
 };
 
 const speech = new SpeechPlayer();
@@ -59,8 +72,39 @@ const session = {
   phase: 'setup',
 };
 
+function renderWrongWordsPanel() {
+  const items = loadWrongWords();
+  els.wrongTitle.textContent = `错题集 (${items.length})`;
+  els.wrongSummary.hidden = items.length === 0;
+  els.wrongEmpty.hidden = items.length > 0;
+  els.btnPracticeWrongAll.disabled = items.length === 0;
+  els.btnClearWrong.disabled = items.length === 0;
+
+  els.wrongBody.innerHTML = items
+    .map(
+      (item, i) => `
+      <tr class="row-wrong">
+        <td>${i + 1}</td>
+        <td>${escapeHtml(item.word)}</td>
+        <td>${item.count}</td>
+        <td>${escapeHtml(item.lastInput || '（空）')}</td>
+      </tr>`
+    )
+    .join('');
+}
+
+function startWrongWordsSession() {
+  const words = getWrongWordList();
+  if (words.length === 0) {
+    showError(els.setupError, '错题集为空');
+    return;
+  }
+  startSession(words);
+}
+
 function updateStatsDisplay() {
   els.statsDisplay.textContent = formatStatsSummary();
+  renderWrongWordsPanel();
 }
 
 function showScreen(name) {
@@ -216,6 +260,7 @@ function showResults() {
   );
 
   recordSession(correctCount, total);
+  addWrongWordsFromResults(results);
   updateStatsDisplay();
 
   let summaryClass = 'pass';
@@ -349,6 +394,7 @@ function onNewList() {
   speech.cancel();
   showScreen('setup');
   els.wordInput.focus();
+  renderWrongWordsPanel();
 }
 
 function onResetStats() {
@@ -365,7 +411,14 @@ els.btnReplay.addEventListener('click', () => {
 });
 els.btnNext.addEventListener('click', onDictateAction);
 els.btnRetry.addEventListener('click', onRetry);
+els.btnPracticeWrong.addEventListener('click', startWrongWordsSession);
 els.btnNew.addEventListener('click', onNewList);
+els.btnPracticeWrongAll.addEventListener('click', startWrongWordsSession);
+els.btnClearWrong.addEventListener('click', () => {
+  if (!confirm('确定要清空错题集吗？')) return;
+  clearWrongWords();
+  renderWrongWordsPanel();
+});
 
 els.answerInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {

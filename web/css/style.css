@@ -419,6 +419,17 @@ body {
   font-size: 0.875rem;
 }
 
+.wrong-panel {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--secondary);
+}
+
+.wrong-empty {
+  text-align: center;
+  padding: 16px;
+}
+
 .progress-bar {
   height: 8px;
   background: var(--secondary);

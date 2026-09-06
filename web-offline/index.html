@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>听写小工具（离线版）</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .offline-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: #065f46;
+      background: #d1fae5;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-bg" aria-hidden="true">
+    <div class="reading-bg__glow"></div>
+    <div class="reading-bg__shelf">
+      <span class="book book-1"></span>
+      <span class="book book-2"></span>
+      <span class="book book-3"></span>
+      <span class="book book-4"></span>
+      <span class="book book-5"></span>
+      <span class="book book-6"></span>
+      <span class="book book-7"></span>
+      <span class="book book-8"></span>
+      <span class="book book-9"></span>
+      <span class="book book-10"></span>
+    </div>
+    <div class="reading-bg__desk">
+      <span class="open-book"></span>
+      <span class="lamp-glow"></span>
+    </div>
+  </div>
+  <div class="app">
+    <header class="header">
+      <h1>听写小工具</h1>
+      <p class="subtitle">离线版 · 无需联网</p>
+      <span class="offline-badge">✓ 完全本地运行</span>
+      <p id="stats-display" class="stats-display">累计正确率：暂无记录</p>
+    </header>
+
+    <section id="screen-setup" class="screen active">
+      <div class="card">
+        <label for="word-input" class="label">单词列表</label>
+        <p class="hint">每行一个单词，或用逗号、空格分隔。离线版不校验拼写，直接开始听写。</p>
+        <textarea
+          id="word-input"
+          class="textarea"
+          rows="10"
+          placeholder="apple&#10;beautiful&#10;computer&#10;dictionary"
+        ></textarea>
+        <div class="options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="dedupe" checked>
+            去除重复单词
+          </label>
+          <label class="select-label">
+            语音
+            <select id="voice-lang">
+              <option value="en-US">英语（美式）</option>
+              <option value="en-GB">英语（英式）</option>
+            </select>
+          </label>
+          <label class="select-label">
+            语速
+            <select id="speech-rate">
+              <option value="0.7">慢</option>
+              <option value="0.9" selected>正常</option>
+              <option value="1.1">快</option>
+            </select>
+          </label>
+        </div>
+        <p id="setup-error" class="error setup-error" hidden></p>
+        <div class="btn-row">
+          <button id="btn-start" class="btn btn-primary">开始听写</button>
+          <button id="btn-reset-stats" class="btn btn-secondary btn-small" type="button">重置统计</button>
+        </div>
+
+        <div class="wrong-panel">
+          <p id="wrong-title" class="label">错题集 (0)</p>
+          <p id="wrong-summary" class="hint">听写错误的单词会自动收录在此</p>
+          <div class="table-wrap">
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>单词</th>
+                  <th>中文</th>
+                  <th>错误次数</th>
+                  <th>最近错误输入</th>
+                </tr>
+              </thead>
+              <tbody id="wrong-body"></tbody>
+            </table>
+          </div>
+          <p id="wrong-empty" class="hint wrong-empty">暂无错题，完成听写后会自动收录</p>
+          <div class="btn-row">
+            <button id="btn-practice-wrong-all" class="btn btn-secondary btn-small" type="button" disabled>听写全部错题</button>
+            <button id="btn-export-wrong" class="btn btn-secondary btn-small" type="button" disabled>导出到文件</button>
+            <button id="btn-import-wrong" class="btn btn-secondary btn-small" type="button">从文件导入</button>
+            <button id="btn-clear-wrong" class="btn btn-secondary btn-small" type="button" disabled>清空错题集</button>
+          </div>
+          <input id="import-wrong-file" type="file" accept=".txt,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-dictate" class="screen">
+      <div class="card">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="progress-text" class="progress-text">1 / 10</p>
+
+        <div class="dictate-area">
+          <button id="btn-replay" class="btn btn-secondary" type="button">
+            🔊 播放 / 重播
+          </button>
+          <p class="hint">听完后输入单词，按 Enter 或点「确认」查看中文释义</p>
+          <input
+            id="answer-input"
+            class="input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="在此输入单词…"
+          >
+          <div id="answer-feedback" class="answer-feedback" hidden>
+            <p class="feedback-row">
+              <span class="feedback-label">正确答案</span>
+              <strong id="feedback-word"></strong>
+            </p>
+            <p class="feedback-row">
+              <span class="feedback-label">中文含义</span>
+              <span id="feedback-meaning"></span>
+            </p>
+            <p class="feedback-row">
+              <span class="feedback-label">你的输入</span>
+              <span id="feedback-answer"></span>
+            </p>
+          </div>
+          <p id="dictate-error" class="error" hidden></p>
+          <div class="btn-row">
+            <button id="btn-next" class="btn btn-primary" type="button">确认</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div id="score-summary" class="score-summary"></div>
+        <p id="cumulative-stats" class="cumulative-stats"></p>
+        <div class="table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>正确答案</th>
+                <th>你的输入</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button id="btn-retry" class="btn btn-primary" type="button">再听写一次</button>
+          <button id="btn-practice-wrong" class="btn btn-secondary" type="button">听写错题</button>
+          <button id="btn-new" class="btn btn-secondary" type="button">换词表</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/word-dict.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

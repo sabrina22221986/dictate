@@ -8,8 +8,9 @@
 |------|------|
 | 中文版 | https://sabrina22221986.github.io/dictate/ |
 | 英文版 | https://sabrina22221986.github.io/dictate/en/ |
+| **离线版** | https://sabrina22221986.github.io/dictate/offline/ |
 
-两个版本页面顶部可互相切换语言。
+离线版无需联网，可下载 `web-offline/` 文件夹到本地使用（双击 `index.html` 即可打开）。
 
 ## 功能概览
 
@@ -39,6 +40,13 @@ dictate/
 │
 ├── web-en/                 # 英文版（部署到 /en/）
 │   └── （结构同 web/，UI 与文案为英文，释义为英文 definition）
+│
+├── web-offline/            # 离线版（部署到 /offline/，可本地双击打开）
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/
+│       ├── app.js          # 单文件逻辑，无 ES Module，无网络请求
+│       └── word-dict.js    # 内置常用词中文释义，可自行扩展
 │
 ├── .github/workflows/
 │   └── pages.yml           # GitHub Pages 自动部署（合并 web + web-en）
@@ -79,7 +87,15 @@ dictate/
 
 ## 本地开发
 
-必须使用 HTTP 服务访问（ES Module 不支持 `file://` 直接打开）。
+### 离线版（推荐无网络时使用）
+
+**直接双击** `web-offline/index.html` 即可打开，无需安装、无需联网。
+
+也可将整个 `web-offline/` 文件夹复制到 U 盘或其他电脑使用。
+
+中文释义来自内置词典（约 200 个常用词）。要添加更多词，编辑 `web-offline/js/word-dict.js`。
+
+### 在线版（需 HTTP 服务）
 
 ```powershell
 # 中文版

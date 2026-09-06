@@ -31,7 +31,7 @@
       <h1>听写小工具</h1>
       <p class="subtitle">输入单词，听语音，拼写练习</p>
       <p id="stats-display" class="stats-display">累计正确率：暂无记录</p>
-      <p class="lang-switch"><a href="en/">English version →</a></p>
+      <p class="lang-switch"><a href="en/">English version →</a> · <a href="offline/">离线版 →</a></p>
     </header>
 
     <!-- 屏 1：输入词表 -->
@@ -74,6 +74,29 @@
         <div class="btn-row">
           <button id="btn-start" class="btn btn-primary">开始听写</button>
           <button id="btn-reset-stats" class="btn btn-secondary btn-small" type="button">重置统计</button>
+        </div>
+
+        <div class="wrong-panel">
+          <p id="wrong-title" class="label">错题集 (0)</p>
+          <p id="wrong-summary" class="hint">听写错误的单词会自动收录在此</p>
+          <div class="table-wrap">
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>单词</th>
+                  <th>错误次数</th>
+                  <th>最近错误输入</th>
+                </tr>
+              </thead>
+              <tbody id="wrong-body"></tbody>
+            </table>
+          </div>
+          <p id="wrong-empty" class="hint wrong-empty">暂无错题，完成听写后会自动收录</p>
+          <div class="btn-row">
+            <button id="btn-practice-wrong-all" class="btn btn-secondary btn-small" type="button" disabled>听写全部错题</button>
+            <button id="btn-clear-wrong" class="btn btn-secondary btn-small" type="button" disabled>清空错题集</button>
+          </div>
         </div>
       </div>
     </section>
@@ -142,6 +165,7 @@
         </div>
         <div class="btn-row">
           <button id="btn-retry" class="btn btn-primary" type="button">再听写一次</button>
+          <button id="btn-practice-wrong" class="btn btn-secondary" type="button">听写错词</button>
           <button id="btn-new" class="btn btn-secondary" type="button">换词表</button>
         </div>
       </div>
