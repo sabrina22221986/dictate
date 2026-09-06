@@ -199,15 +199,26 @@
   <script src="js/word-dict.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // Local file://: fix cross-folder links for source tree layout
-    if (location.protocol === 'file:') {
-      document.querySelectorAll('.lang-switch a[href="../"]').forEach(function (a) {
-        a.href = '../web-offline/';
-      });
-      document.querySelectorAll('a[href="../../en/"]').forEach(function (a) {
-        a.href = '../../web-en/';
-      });
-    }
+    // Local file://: Windows cannot open folder URLs; map paths by layout.
+    (function () {
+      if (location.protocol !== 'file:') return;
+      var p = decodeURIComponent(location.pathname).replace(/\\/g, '/');
+      if (/\/web-offline-en(?:\/|$)/.test(p) && !/\/_site\//.test(p)) {
+        document.querySelectorAll('.lang-switch a[href="../"]').forEach(function (a) {
+          a.href = '../web-offline/index.html';
+        });
+        document.querySelectorAll('a[href="../../en/"]').forEach(function (a) {
+          a.href = '../../web-en/index.html';
+        });
+      } else if (/\/_site\/offline\/en(?:\/|$)/.test(p)) {
+        document.querySelectorAll('.lang-switch a[href="../"]').forEach(function (a) {
+          a.href = '../index.html';
+        });
+        document.querySelectorAll('a[href="../../en/"]').forEach(function (a) {
+          a.href = '../../en/index.html';
+        });
+      }
+    })();
   </script>
 </body>
 </html>

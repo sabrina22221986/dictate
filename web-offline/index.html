@@ -199,11 +199,20 @@
   <script src="js/word-dict.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // Local file://: source tree has web-offline-en/ as sibling, not web-offline/en/
-    if (location.protocol === 'file:') {
+    // Local file://: Windows cannot open folder URLs; map paths by layout.
+    (function () {
+      if (location.protocol !== 'file:') return;
+      var p = decodeURIComponent(location.pathname).replace(/\\/g, '/');
       var enLink = document.querySelector('.lang-switch a[href="en/"]');
-      if (enLink) enLink.href = '../web-offline-en/';
-    }
+      if (!enLink) return;
+      if (/\/web-offline(?:\/|$)/.test(p) && !/\/web-offline-en\//.test(p) && !/\/_site\//.test(p)) {
+        enLink.href = '../web-offline-en/index.html';
+      } else if (/\/_site\/offline(?:\/|$)/.test(p)) {
+        enLink.href = 'en/index.html';
+      } else {
+        enLink.href = 'en/index.html';
+      }
+    })();
   </script>
 </body>
 </html>

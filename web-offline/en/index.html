@@ -2,11 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=../../web-offline-en/">
   <title>Redirecting…</title>
-  <script>location.replace('../../web-offline-en/');</script>
+  <script>
+    (function () {
+      var p = decodeURIComponent(location.pathname).replace(/\\/g, '/');
+      var target = /\/_site\/offline\/en\//.test(p)
+        ? 'index.html'
+        : '../../web-offline-en/index.html';
+      location.replace(target);
+    })();
+  </script>
 </head>
 <body>
-  <p><a href="../../web-offline-en/">English offline version</a></p>
+  <p><a id="en-offline-link" href="../../web-offline-en/index.html">English offline version</a></p>
+  <script>
+    (function () {
+      var p = decodeURIComponent(location.pathname).replace(/\\/g, '/');
+      var target = /\/_site\/offline\/en\//.test(p)
+        ? 'index.html'
+        : '../../web-offline-en/index.html';
+      document.getElementById('en-offline-link').href = target;
+    })();
+  </script>
 </body>
 </html>
