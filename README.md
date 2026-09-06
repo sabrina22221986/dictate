@@ -8,9 +8,20 @@
 |------|------|
 | 中文版 | https://sabrina22221986.github.io/dictate/ |
 | 英文版 | https://sabrina22221986.github.io/dictate/en/ |
-| **离线版** | https://sabrina22221986.github.io/dictate/offline/ |
+| **离线版（中文）** | https://sabrina22221986.github.io/dictate/offline/ |
+| **离线版（英文）** | https://sabrina22221986.github.io/dictate/offline/en/ |
 
-离线版无需联网，可下载 `web-offline/` 文件夹到本地使用（双击 `index.html` 即可打开）。
+离线版无需联网，可下载 `web-offline/`（中文）或 `web-offline-en/`（英文）文件夹到本地使用（双击 `index.html` 即可打开）。
+
+### iPad / 平板
+
+中文版、英文版、离线版（中/英）均已针对 iPad 优化：
+
+- 支持 iOS 安全区域（刘海屏 / 横屏边缘）
+- 触摸控件最小点击区域 44px
+- 768px 以上放大字号与输入框，听写页输入框更易操作
+- 横屏时首页词表与错题集左右分栏显示（中文版、离线版）
+- 可添加到 iPad 主屏幕，以 Web App 方式全屏使用
 
 ## 功能概览
 
@@ -41,15 +52,18 @@ dictate/
 ├── web-en/                 # 英文版（部署到 /en/）
 │   └── （结构同 web/，UI 与文案为英文，释义为英文 definition）
 │
-├── web-offline/            # 离线版（部署到 /offline/，可本地双击打开）
+├── web-offline/            # 离线版·中文（部署到 /offline/，可本地双击打开）
 │   ├── index.html
 │   ├── css/style.css
 │   └── js/
 │       ├── app.js          # 单文件逻辑，无 ES Module，无网络请求
 │       └── word-dict.js    # 内置常用词中文释义，可自行扩展
 │
+├── web-offline-en/         # 离线版·英文（部署到 /offline/en/，可本地双击打开）
+│   └── （结构同 web-offline/，UI 与释义为英文）
+│
 ├── .github/workflows/
-│   └── pages.yml           # GitHub Pages 自动部署（合并 web + web-en）
+│   └── pages.yml           # GitHub Pages 自动部署（合并 web + web-en + offline）
 │
 ├── tests/
 │   └── test_dictation_logic.py
@@ -82,18 +96,22 @@ dictate/
 |----|------|------|
 | `dictate_word_list` | 保存词表 | 中文 |
 | `dictate_stats` | 累计统计 | 中文 |
-| `dictate_word_list_en` | 保存词表 | 英文 |
-| `dictate_stats_en` | 累计统计 | 英文 |
+| `dictate_word_list_en` | 保存词表 | 英文（在线） |
+| `dictate_stats_en` | 累计统计 | 英文（在线） |
+| `dictate_word_list_offline` | 保存词表 | 离线·中文 |
+| `dictate_stats_offline` | 累计统计 | 离线·中文 |
+| `dictate_word_list_offline_en` | 保存词表 | 离线·英文 |
+| `dictate_stats_offline_en` | 累计统计 | 离线·英文 |
 
 ## 本地开发
 
 ### 离线版（推荐无网络时使用）
 
-**直接双击** `web-offline/index.html` 即可打开，无需安装、无需联网。
+**直接双击** `web-offline/index.html`（中文）或 `web-offline-en/index.html`（英文）即可打开，无需安装、无需联网。
 
-也可将整个 `web-offline/` 文件夹复制到 U 盘或其他电脑使用。
+也可将整个 `web-offline/` 或 `web-offline-en/` 文件夹复制到 U 盘或其他电脑使用。
 
-中文释义来自内置词典（约 200 个常用词）。要添加更多词，编辑 `web-offline/js/word-dict.js`。
+中文释义来自内置词典（约 200 个常用词）。要添加更多词，编辑对应目录下的 `js/word-dict.js`。
 
 ### 在线版（需 HTTP 服务）
 
@@ -134,7 +152,9 @@ pytest tests/test_dictation_logic.py -q
 
 1. 将 `web/` 复制到站点根目录
 2. 将 `web-en/` 复制到 `/en/` 子目录
-3. 发布到 GitHub Pages
+3. 将 `web-offline/` 复制到 `/offline/` 子目录
+4. 将 `web-offline-en/` 复制到 `/offline/en/` 子目录
+5. 发布到 GitHub Pages
 
 ```powershell
 git add .

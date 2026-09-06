@@ -22,12 +22,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build combined site (zh + en)
+      - name: Build combined site (zh + en + offline)
         run: |
-          mkdir -p _site/en _site/offline
+          mkdir -p _site/en _site/offline/en
           cp -r web/* _site/
           cp -r web-en/* _site/en/
           cp -r web-offline/* _site/offline/
+          cp -r web-offline-en/* _site/offline/en/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

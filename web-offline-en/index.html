@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <title>Dictation Practice (Offline)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .offline-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: #065f46;
+      background: #d1fae5;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-bg" aria-hidden="true">
+    <div class="reading-bg__glow"></div>
+    <div class="reading-bg__shelf">
+      <span class="book book-1"></span>
+      <span class="book book-2"></span>
+      <span class="book book-3"></span>
+      <span class="book book-4"></span>
+      <span class="book book-5"></span>
+      <span class="book book-6"></span>
+      <span class="book book-7"></span>
+      <span class="book book-8"></span>
+      <span class="book book-9"></span>
+      <span class="book book-10"></span>
+    </div>
+    <div class="reading-bg__desk">
+      <span class="open-book"></span>
+      <span class="lamp-glow"></span>
+    </div>
+  </div>
+  <div class="app">
+    <header class="header">
+      <h1>Dictation Practice</h1>
+      <p class="subtitle">Offline · No internet required</p>
+      <span class="offline-badge">✓ Runs entirely on your device</span>
+      <p id="stats-display" class="stats-display">Overall accuracy: no data yet</p>
+      <p class="lang-switch"><a href="../">← 中文版（离线）</a> · <a href="../../en/">Online English →</a></p>
+    </header>
+
+    <section id="screen-setup" class="screen active">
+      <div class="card help-panel">
+        <h2 class="help-title">How to use</h2>
+        <ol class="help-list">
+          <li>Enter words below — one per line, or separated by commas or spaces.</li>
+          <li>Click "Start dictation" — offline mode skips spelling check; double-click this page to use locally.</li>
+          <li>During dictation, click Play/Replay, type your answer, then press Enter or Confirm to see built-in English definitions.</li>
+          <li>Review your results when done; wrong words are saved to the list below with export/import support.</li>
+          <li>Stats are saved in this browser; the built-in dictionary covers ~200 common words — extend <code>word-dict.js</code> as needed.</li>
+        </ol>
+        <p class="help-note">For spelling check and online definitions, visit the <a href="../../en/">online English version</a>.</p>
+      </div>
+
+      <div class="card">
+        <label for="word-input" class="label">Word list</label>
+        <p class="hint">One word per line, or separate with commas or spaces. Offline mode skips spelling check.</p>
+        <textarea
+          id="word-input"
+          class="textarea"
+          rows="10"
+          placeholder="apple&#10;beautiful&#10;computer&#10;dictionary"
+        ></textarea>
+        <div class="options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="dedupe" checked>
+            Remove duplicates
+          </label>
+          <label class="select-label">
+            Voice
+            <select id="voice-lang">
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+            </select>
+          </label>
+          <label class="select-label">
+            Speed
+            <select id="speech-rate">
+              <option value="0.7">Slow</option>
+              <option value="0.9" selected>Normal</option>
+              <option value="1.1">Fast</option>
+            </select>
+          </label>
+        </div>
+        <p id="setup-error" class="error setup-error" hidden></p>
+        <div class="btn-row">
+          <button id="btn-start" class="btn btn-primary">Start dictation</button>
+          <button id="btn-reset-stats" class="btn btn-secondary btn-small" type="button">Reset stats</button>
+        </div>
+
+        <div class="wrong-panel">
+          <p id="wrong-title" class="label">Wrong words (0)</p>
+          <p id="wrong-summary" class="hint">Words you miss during dictation are saved here automatically</p>
+          <div class="table-wrap">
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Word</th>
+                  <th>Definition</th>
+                  <th>Errors</th>
+                  <th>Last wrong input</th>
+                </tr>
+              </thead>
+              <tbody id="wrong-body"></tbody>
+            </table>
+          </div>
+          <p id="wrong-empty" class="hint wrong-empty">No wrong words yet — complete a session to collect them</p>
+          <div class="btn-row">
+            <button id="btn-practice-wrong-all" class="btn btn-secondary btn-small" type="button" disabled>Practice all wrong words</button>
+            <button id="btn-export-wrong" class="btn btn-secondary btn-small" type="button" disabled>Export to file</button>
+            <button id="btn-import-wrong" class="btn btn-secondary btn-small" type="button">Import from file</button>
+            <button id="btn-clear-wrong" class="btn btn-secondary btn-small" type="button" disabled>Clear wrong words</button>
+          </div>
+          <input id="import-wrong-file" type="file" accept=".txt,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-dictate" class="screen">
+      <div class="card">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="progress-text" class="progress-text">1 / 10</p>
+
+        <div class="dictate-area">
+          <button id="btn-replay" class="btn btn-secondary" type="button">
+            🔊 Play / Replay
+          </button>
+          <p class="hint">Listen, type the word, then press Enter or Confirm to see the definition</p>
+          <input
+            id="answer-input"
+            class="input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Type the word here…"
+          >
+          <div id="answer-feedback" class="answer-feedback" hidden>
+            <p class="feedback-row">
+              <span class="feedback-label">Correct answer</span>
+              <strong id="feedback-word"></strong>
+            </p>
+            <p class="feedback-row">
+              <span class="feedback-label">Definition</span>
+              <span id="feedback-meaning"></span>
+            </p>
+            <p class="feedback-row">
+              <span class="feedback-label">Your input</span>
+              <span id="feedback-answer"></span>
+            </p>
+          </div>
+          <p id="dictate-error" class="error" hidden></p>
+          <div class="btn-row">
+            <button id="btn-next" class="btn btn-primary" type="button">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div id="score-summary" class="score-summary"></div>
+        <p id="cumulative-stats" class="cumulative-stats"></p>
+        <div class="table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Correct answer</th>
+                <th>Your input</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button id="btn-retry" class="btn btn-primary" type="button">Try again</button>
+          <button id="btn-practice-wrong" class="btn btn-secondary" type="button">Practice wrong words</button>
+          <button id="btn-new" class="btn btn-secondary" type="button">New word list</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/word-dict.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Local file://: fix cross-folder links for source tree layout
+    if (location.protocol === 'file:') {
+      document.querySelectorAll('.lang-switch a[href="../"]').forEach(function (a) {
+        a.href = '../web-offline/';
+      });
+      document.querySelectorAll('a[href="../../en/"]').forEach(function (a) {
+        a.href = '../../web-en/';
+      });
+    }
+  </script>
+</body>
+</html>

@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
   <title>听写小工具</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -36,6 +39,18 @@
 
     <!-- 屏 1：输入词表 -->
     <section id="screen-setup" class="screen active">
+      <div class="card help-panel">
+        <h2 class="help-title">使用说明</h2>
+        <ol class="help-list">
+          <li>在下方输入单词，每行一个，或用逗号、空格分隔。</li>
+          <li>点击「开始听写」——开始前会联网校验拼写；若词典不可用，可勾选「跳过拼写校验」。</li>
+          <li>听写时点击播放或重播，输入答案后按 Enter 或「确认」，可查看中文释义与对错。</li>
+          <li>结束后查看本次结果与拼写对比；错词会自动收录到下方「错题集」，可一键再练。</li>
+          <li>累计正确率保存在本浏览器，换设备或清缓存后会重置。</li>
+        </ol>
+        <p class="help-note">断网练习请用 <a href="offline/">离线版</a>；界面语言可切换 <a href="en/">English version</a>。</p>
+      </div>
+
       <div class="card">
         <label for="word-input" class="label">单词列表</label>
         <p class="hint">每行一个单词，或用逗号、空格分隔。开始听写前会自动校验英文拼写（需联网）。</p>

@@ -107,3 +107,27 @@ If needed, you can further use the `web_scraper.py` file to scrape the web page 
 - When searching for recent news, use the current year (2025) instead of previous years, or simply use the "recent" keyword to get the latest information
 
 # Scratchpad
+
+## Task: 修复英文版进不去
+[X] 排查 web-offline-en / web-offline / pages.yml
+[X] 本地：web-offline/en/ 缺失 → 添加 redirect stub + file:// 链接修正脚本
+[X] 线上：web-offline-en 未提交、pages.yml 未推送 → 本地已就绪，需用户 push
+[X] 验证构建逻辑：web-offline-en 覆盖 redirect stub，部署路径 /offline/en/ 正确
+
+## Task: 离线版英文版 (web-offline-en)
+[X] 创建 web-offline-en/ 目录结构
+[X] 英文 UI (index.html)
+[X] 英文 app.js + 独立 localStorage 键
+[X] word-dict.js 英文释义 (~200 词)
+[X] 复制 web-offline/css/style.css (iPad 优化)
+[X] web-offline 添加语言切换链接
+[X] 更新 pages.yml → /offline/en/
+[X] 更新 README.md
+
+## Task: iPad 版优化
+[X] 阅读 web / web-offline / web-en 的 HTML/CSS
+[X] 添加 iOS viewport meta 与安全区域
+[X] 平板 media query：触摸 44px、768+ 布局、横屏双栏
+[X] 同步三份 style.css
+[X] README 补充 iPad 说明
+[ ] 用户验收

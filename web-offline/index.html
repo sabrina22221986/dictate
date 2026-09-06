@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
   <title>听写小工具（离线版）</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
@@ -43,9 +46,22 @@
       <p class="subtitle">离线版 · 无需联网</p>
       <span class="offline-badge">✓ 完全本地运行</span>
       <p id="stats-display" class="stats-display">累计正确率：暂无记录</p>
+      <p class="lang-switch"><a href="en/">English version (offline) →</a></p>
     </header>
 
     <section id="screen-setup" class="screen active">
+      <div class="card help-panel">
+        <h2 class="help-title">使用说明</h2>
+        <ol class="help-list">
+          <li>在下方输入单词，每行一个，或用逗号、空格分隔。</li>
+          <li>点击「开始听写」——离线版不校验拼写，无需联网，双击本页即可本地使用。</li>
+          <li>听写时点击播放或重播，输入答案后按 Enter 或「确认」，可查看内置词典的中文释义。</li>
+          <li>结束后查看本次结果；错词自动收录到下方「错题集」，支持导出/导入文件备份。</li>
+          <li>累计正确率保存在本浏览器；内置词典约 200 常用词，可在 <code>word-dict.js</code> 中自行扩展。</li>
+        </ol>
+        <p class="help-note">需要拼写校验与在线释义，请访问 <a href="../">在线版</a>。</p>
+      </div>
+
       <div class="card">
         <label for="word-input" class="label">单词列表</label>
         <p class="hint">每行一个单词，或用逗号、空格分隔。离线版不校验拼写，直接开始听写。</p>
@@ -182,5 +198,12 @@
 
   <script src="js/word-dict.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    // Local file://: source tree has web-offline-en/ as sibling, not web-offline/en/
+    if (location.protocol === 'file:') {
+      var enLink = document.querySelector('.lang-switch a[href="en/"]');
+      if (enLink) enLink.href = '../web-offline-en/';
+    }
+  </script>
 </body>
 </html>
